@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR 피싱 예방 교육 사이트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "맑은 고딕", sans-serif; line-height: 1.7; color: #1a1a1a; background: #f5f5f0; }
+  .header { background: #1a1a2e; color: white; padding: 2.5rem 1.5rem; text-align: center; }
+  .header h1 { font-size: 28px; font-weight: 500; margin-bottom: 0.5rem; }
+  .header p { font-size: 15px; color: #b5b5c5; }
+  .counter-section { background: white; border-bottom: 1px solid #e0e0d8; padding: 1.5rem; text-align: center; }
+  .counter-box { display: inline-flex; align-items: center; gap: 16px; background: #f1efe8; padding: 12px 24px; border-radius: 8px; }
+  .counter-label { font-size: 14px; color: #5f5e5a; }
+  .counter-number { font-size: 24px; font-weight: 500; color: #1a1a2e; }
+  .counter-status { font-size: 12px; color: #888780; margin-top: 4px; }
+  .counter-status.new { color: #0f6e56; }
+  .counter-status.return { color: #ba7517; }
+  .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .warning-banner { background: #fcebeb; border-left: 4px solid #e24b4a; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; }
+  .warning-banner strong { color: #791f1f; font-weight: 500; }
+  .warning-banner p { color: #501313; font-size: 15px; }
+  .section { background: white; border-radius: 12px; padding: 1.75rem; margin-bottom: 1.5rem; border: 1px solid #e0e0d8; }
+  .section h2 { font-size: 20px; font-weight: 500; margin-bottom: 1rem; color: #1a1a2e; display: flex; align-items: center; gap: 10px; }
+  .section h2 .icon { width: 32px; height: 32px; background: #f1efe8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .section p { color: #444441; margin-bottom: 0.75rem; font-size: 15px; }
+  .cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 1rem; }
+  .case-card { background: #faece7; padding: 1rem; border-radius: 8px; border-left: 3px solid #d85a30; }
+  .case-card h3 { font-size: 15px; font-weight: 500; color: #712b13; margin-bottom: 6px; }
+  .case-card p { font-size: 13.5px; color: #4a1b0c; margin: 0; line-height: 1.6; }
+  .rules-list { list-style: none; counter-reset: rule; }
+  .rules-list li { counter-increment: rule; padding: 14px 16px 14px 56px; margin-bottom: 8px; background: #e1f5ee; border-radius: 8px; position: relative; font-size: 15px; color: #04342c; }
+  .rules-list li::before { content: counter(rule); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; background: #0f6e56; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 14px; }
+  .rules-list li strong { color: #085041; font-weight: 500; display: block; margin-bottom: 2px; }
+  .signs-list { list-style: none; }
+  .signs-list li { padding: 10px 16px; border-bottom: 1px solid #e0e0d8; color: #444441; font-size: 15px; display: flex; align-items: flex-start; gap: 10px; }
+  .signs-list li:last-child { border-bottom: none; }
+  .signs-list li::before { content: "⚠"; color: #ba7517; font-size: 16px; flex-shrink: 0; }
+  .quiz-section { background: #eeedfe; border: 1px solid #cecbf6; }
+  .quiz-section h2 { color: #3c3489; }
+  .quiz-question { background: white; padding: 1rem; border-radius: 8px; margin-bottom: 12px; }
+  .quiz-question p { font-weight: 500; color: #26215c; margin-bottom: 12px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { padding: 10px 14px; border: 1px solid #cecbf6; border-radius: 6px; background: white; cursor: pointer; text-align: left; font-size: 14.5px; color: #26215c; font-family: inherit; transition: background 0.15s; }
+  .quiz-option:hover { background: #eeedfe; }
+  .quiz-option.correct { background: #e1f5ee; border-color: #0f6e56; color: #04342c; }
+  .quiz-option.wrong { background: #fcebeb; border-color: #a32d2d; color: #501313; }
+  .quiz-feedback { margin-top: 10px; padding: 10px; border-radius: 6px; font-size: 14px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #e1f5ee; color: #04342c; }
+  .quiz-feedback.wrong { background: #fcebeb; color: #501313; }
+  .checklist { list-style: none; }
+  .checklist li { padding: 10px 0; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid #f1efe8; cursor: pointer; user-select: none; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+  .checklist label { cursor: pointer; font-size: 15px; color: #444441; flex: 1; }
+  .checklist li.checked label { color: #888780; text-decoration: line-through; }
+  .footer { text-align: center; padding: 2rem 1.5rem; color: #888780; font-size: 13px; }
+  @media (max-width: 600px) {
+    .header h1 { font-size: 22px; }
+    .section { padding: 1.25rem; }
+    .section h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>🛡️ QR 피싱(큐싱) 예방 교육</h1>
+  <p>한 번의 스캔이 모든 정보를 빼앗아 갈 수 있습니다</p>
+</header>
+
+<section class="counter-section">
+  <div class="counter-box">
+    <div>
+      <div class="counter-label">누적 방문 학생 수</div>
+      <div class="counter-number" id="totalVisits">집계 중...</div>
+      <div class="counter-status" id="visitStatus"></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="warning-banner">
+    <strong>⚡ 알고 계셨나요?</strong>
+    <p>QR코드는 사람의 눈으로 안전 여부를 판별할 수 없습니다. 스캔 후 어디로 연결되는지 반드시 확인하는 습관이 필요합니다.</p>
+  </div>
+
+  <section class="section">
+    <h2><span class="icon">❓</span>QR 피싱(큐싱)이란?</h2>
+    <p><strong>큐싱(Quishing)</strong>은 'QR코드(Quick Response)'와 '피싱(Phishing)'의 합성어로, 악성 QR코드를 이용해 개인정보·금융정보를 탈취하거나 악성 앱을 설치하도록 유도하는 사이버 공격입니다.</p>
+    <p>QR코드는 검은 점의 패턴일 뿐, 어떤 링크를 담고 있는지 사람이 미리 알 수 없습니다. 공격자들은 이 점을 악용해 정상 QR 위에 스티커를 덧붙이거나, 가짜 포스터·전단지·이메일을 통해 악성 QR을 유포합니다.</p>
+  </section>
+
+  <section class="section">
+    <h2><span class="icon">🎯</span>이런 사례를 조심하세요</h2>
+    <div class="cases-grid">
+      <div class="case-card"><h3>가짜 식당 메뉴판 QR</h3><p>식당 테이블의 QR 위에 악성 스티커를 덧붙여 가짜 결제 페이지로 유도</p></div>
+      <div class="case-card"><h3>주차장·전기차 충전소</h3><p>요금 결제용 QR을 위장한 스티커로 카드정보 탈취</p></div>
+      <div class="case-card"><h3>이벤트·경품 안내문</h3><p>"스캔하고 기프티콘 받기" 같은 미끼로 악성 앱 설치 유도</p></div>
+      <div class="case-card"><h3>택배·배송 안내 메시지</h3><p>가짜 운송장 확인 QR을 통해 피싱 사이트로 연결</p></div>
+      <div class="case-card"><h3>가짜 공공기관 안내문</h3><p>학교·관공서 공지를 사칭한 QR로 로그인 정보 탈취</p></div>
+      <div class="case-card"><h3>이메일·SNS DM</h3><p>"본인 인증을 위해 QR을 스캔하세요" 형식의 가짜 메시지</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="icon">🔍</span>이런 신호가 보이면 의심하세요</h2>
+    <ul class="signs-list">
+      <li>QR코드 위에 다른 스티커가 덧붙여져 있다</li>
+      <li>스캔 후 연결된 URL이 이상하다 (예: 한글 도메인, 짧은 URL, 알 수 없는 주소)</li>
+      <li>로그인이나 개인정보·결제정보를 즉시 요구한다</li>
+      <li>출처가 불분명한 이메일·문자에 QR이 포함되어 있다</li>
+      <li>"긴급", "한정 이벤트" 같은 표현으로 빠른 행동을 재촉한다</li>
+      <li>스캔 후 앱(.apk) 파일을 다운로드하라고 한다</li>
+      <li>공식 사이트가 아닌 비슷한 이름의 페이지로 연결된다</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2><span class="icon">✅</span>QR 스캔 안전 수칙 5계명</h2>
+    <ol class="rules-list">
+      <li><strong>스캔 전 출처를 확인하라</strong>믿을 수 있는 기관·매장의 QR인지 먼저 살펴봅니다.</li>
+      <li><strong>스티커 덧붙임을 확인하라</strong>QR 위에 또 다른 스티커가 붙어 있지 않은지 손으로 만져 확인합니다.</li>
+      <li><strong>URL 미리보기를 켜라</strong>스마트폰 카메라의 'URL 미리보기' 기능을 활성화해 어디로 연결되는지 먼저 확인합니다.</li>
+      <li><strong>개인정보 요구를 의심하라</strong>QR 접속 후 즉시 로그인·결제·개인정보를 요구하면 100% 의심합니다.</li>
+      <li><strong>출처 불명 앱은 절대 설치 금지</strong>QR을 통해 받은 .apk 파일이나 알 수 없는 앱은 절대 설치하지 않습니다.</li>
+    </ol>
+  </section>
+
+  <section class="section quiz-section">
+    <h2><span class="icon">🧠</span>학습 점검 퀴즈</h2>
+    <div class="quiz-question" data-correct="1">
+      <p>Q1. 학교 정문에 "장학금 신청 안내" 포스터가 붙어 있고 QR이 있습니다. 가장 안전한 행동은?</p>
+      <div class="quiz-options">
+        <button class="quiz-option" data-idx="0">바로 QR을 스캔해서 신청한다</button>
+        <button class="quiz-option" data-idx="1">학교 공식 홈페이지나 담당 부서에서 먼저 확인한다</button>
+        <button class="quiz-option" data-idx="2">친구들에게 공유부터 한다</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-question" data-correct="2">
+      <p>Q2. QR을 스캔했더니 공식 사이트와 비슷한 페이지로 연결되어 학번과 비밀번호를 요구합니다. 어떻게 해야 할까요?</p>
+      <div class="quiz-options">
+        <button class="quiz-option" data-idx="0">바로 입력한다</button>
+        <button class="quiz-option" data-idx="1">친구에게 물어본 뒤 입력한다</button>
+        <button class="quiz-option" data-idx="2">즉시 페이지를 닫고 URL이 진짜 공식 주소인지 확인한다</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-question" data-correct="0">
+      <p>Q3. 다음 중 안전한 QR 사용 습관이 아닌 것은?</p>
+      <div class="quiz-options">
+        <button class="quiz-option" data-idx="0">출처 불명의 .apk 파일을 설치한다</button>
+        <button class="quiz-option" data-idx="1">스캔 전 URL 미리보기를 확인한다</button>
+        <button class="quiz-option" data-idx="2">QR 위에 스티커가 덧대어 있는지 확인한다</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="icon">📋</span>나의 QR 안전 습관 체크리스트</h2>
+    <p style="font-size:14px; color:#888780; margin-bottom:1rem;">아래 항목을 체크하며 평소 습관을 점검해보세요.</p>
+    <ul class="checklist">
+      <li><input type="checkbox" id="c1"><label for="c1">스마트폰의 URL 미리보기 기능을 활성화해두었다</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2">출처를 알 수 없는 QR은 스캔하지 않는다</label></li>
+      <li><input type="checkbox" id="c3"><label for="c3">QR을 스캔하기 전 스티커가 덧대어 있는지 확인한다</label></li>
+      <li><input type="checkbox" id="c4"><label for="c4">스캔 후 개인정보·결제정보를 요구하면 즉시 닫는다</label></li>
+      <li><input type="checkbox" id="c5"><label for="c5">QR로 받은 앱(.apk)은 절대 설치하지 않는다</label></li>
+      <li><input type="checkbox" id="c6"><label for="c6">의심스러운 QR을 발견하면 선생님이나 관계자에게 알린다</label></li>
+    </ul>
+  </section>
+</div>
+
+<footer class="footer">
+  <p>© 2026 QR 피싱 예방 교육 사이트 · 안전한 디지털 생활을 위해</p>
+</footer>
+
+<script>
+  // ============================================
+  // ⚙️ 설정 (이 두 줄만 관리하면 됩니다)
+  // ============================================
+  const NAMESPACE = 'qr-phishing-edu-CHANGE-ME-2026';  // 👈 고유한 이름
+
+  // 🔄 초기화하려면 이 숫자를 1씩 늘리세요! (예: 1 → 2 → 3)
+  //    숫자를 바꾸면 카운터가 0부터 다시 시작하고,
+  //    모든 학생 기기의 "방문 기록"도 자동 초기화됩니다.
+  const COUNTER_VERSION = 1;
+  // ============================================
+
+  const COUNTER_KEY = 'visits-v' + COUNTER_VERSION;
+
+  // 기기 식별 - 브라우저 지문 생성
+  async function generateDeviceId() {
+    const components = [];
+    components.push(screen.width + 'x' + screen.height);
+    components.push(screen.colorDepth);
+    components.push(new Date().getTimezoneOffset());
+    components.push(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    components.push(navigator.language);
+    components.push((navigator.languages || []).join(','));
+    components.push(navigator.platform);
+    components.push(navigator.hardwareConcurrency || 0);
+    components.push(navigator.maxTouchPoints || 0);
+    components.push(navigator.userAgent);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 200; canvas.height = 50;
+      const ctx = canvas.getContext('2d');
+      ctx.textBaseline = 'top';
+      ctx.font = '14px Arial';
+      ctx.fillStyle = '#f60';
+      ctx.fillRect(0, 0, 100, 30);
+      ctx.fillStyle = '#069';
+      ctx.fillText('QR-Safety-Fingerprint', 2, 2);
+      components.push(canvas.toDataURL());
+    } catch (e) { components.push('no-canvas'); }
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+        if (debugInfo) {
+          components.push(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
+        }
+      }
+    } catch (e) {}
+    const text = components.join('|||');
+    const buffer = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    return hashHex.substring(0, 16);
+  }
+
+  async function updateVisitorCount() {
+    const totalEl = document.getElementById('totalVisits');
+    const statusEl = document.getElementById('visitStatus');
+
+    try {
+      const deviceId = await generateDeviceId();
+      // 버전 번호가 포함되어 있어서, 버전이 바뀌면 자동으로 새 키가 됩니다
+      const visitedKey = 'qr-edu-v' + COUNTER_VERSION + '-' + deviceId;
+
+      const lsVisited = localStorage.getItem(visitedKey);
+      const cookieVisited = document.cookie.includes(visitedKey + '=1');
+      const alreadyVisited = lsVisited || cookieVisited;
+
+      let url;
+      if (alreadyVisited) {
+        url = `https://api.counterapi.dev/v1/${NAMESPACE}/${COUNTER_KEY}/`;
+        statusEl.textContent = '✓ 이미 방문한 기기입니다';
+        statusEl.className = 'counter-status return';
+      } else {
+        url = `https://api.counterapi.dev/v1/${NAMESPACE}/${COUNTER_KEY}/up`;
+        localStorage.setItem(visitedKey, '1');
+        const expires = new Date();
+        expires.setFullYear(expires.getFullYear() + 1);
+        document.cookie = `${visitedKey}=1; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
+        statusEl.textContent = '🎉 첫 방문을 환영합니다!';
+        statusEl.className = 'counter-status new';
+      }
+
+      const response = await fetch(url);
+      const data = await response.json();
+      if (data && typeof data.count !== 'undefined') {
+        totalEl.textContent = data.count.toLocaleString() + '명';
+      } else {
+        totalEl.textContent = '집계 중';
+      }
+    } catch (error) {
+      console.error('카운터 오류:', error);
+      totalEl.textContent = '집계 불가';
+    }
+  }
+
+  // 퀴즈
+  document.querySelectorAll('.quiz-question').forEach(question => {
+    const correctIdx = parseInt(question.dataset.correct);
+    const options = question.querySelectorAll('.quiz-option');
+    const feedback = question.querySelector('.quiz-feedback');
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        const selected = parseInt(opt.dataset.idx);
+        options.forEach(o => o.disabled = true);
+        if (selected === correctIdx) {
+          opt.classList.add('correct');
+          feedback.textContent = '✅ 정답입니다! 안전한 선택이에요.';
+          feedback.className = 'quiz-feedback show correct';
+        } else {
+          opt.classList.add('wrong');
+          options[correctIdx].classList.add('correct');
+          feedback.textContent = '❌ 다시 생각해봐요. 정답은 초록색으로 표시된 항목입니다.';
+          feedback.className = 'quiz-feedback show wrong';
+        }
+      });
+    });
+  });
+
+  // 체크리스트
+  document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('li').classList.toggle('checked', cb.checked);
+    });
+  });
+
+  updateVisitorCount();
+</script>
+
+</body>
+</html>
